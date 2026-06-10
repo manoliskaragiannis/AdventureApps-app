@@ -1,5 +1,5 @@
-﻿using System;
-using Microsoft.Data.SqlClient; // Το σύγχρονο, σωστό πακέτο
+using System;
+using Microsoft.Data.SqlClient;
 
 namespace CleanAdventureApp
 {
@@ -7,7 +7,6 @@ namespace CleanAdventureApp
     {
         static void Main(string[] args)
         {
-            // Αν ο Server σου έχει άλλο όνομα, άλλαξε το "localhost"
             string connectionString = "Server=.\\SQLEXPRESS; Database=AdventureWorks2019; Integrated Security=True; TrustServerCertificate=True;";
 
             using (SqlConnection connection = new SqlConnection(connectionString))
@@ -15,34 +14,27 @@ namespace CleanAdventureApp
                 try
                 {
                     connection.Open();
-                    Console.WriteLine("✅ Επιτυχής σύνδεση με την AdventureWorks!\n");
+                    Console.WriteLine("✅ Επιτυχής σύνδεση με την AdventureWorks!");
 
-
-                    string query = "SELECT P.Name, PS.ProductCategoryID FROM Production.Product AS P LEFT JOIN Production.ProductSubcategory AS PS ON  P.ProductSubCategoryID = PS.ProductSubCategoryID;";
+                    string query = "INSERT INTO Production.ProductCategory (Name) VALUES (@NewName);";
                     
                     using (SqlCommand command = new SqlCommand(query, connection))
                     {
-                        using (SqlDataReader reader = command.ExecuteReader())
+                        command.Parameters.AddWithValue("@NewName", "Ηλεκτρονικά");
+
+                        Console.WriteLine("Προσπάθεια εισαγωγής νέας κατηγορίας...");
+
+                        int rowsAffected = command.ExecuteNonQuery();
+                        
+                        if (rowsAffected > 0)
                         {
-                            Console.WriteLine("Λίστα Προϊόντων:");
-                            Console.WriteLine("----------------");
-                            
-                            while (reader.Read()) 
-                            {
-                                string productName = reader.GetString(0);
-                                string productCat = "No Category";
-                                if(!reader.IsDBNull(1)){
-                                    int categoryID = reader.GetInt32(1);
-                                    productCat = categoryID.ToString();
-                                    Console.WriteLine($"- {productName} (Κατηγορία: {productCat})");
-                                }   
-                            }
+                            Console.WriteLine("🚀 Η νέα κατηγορία προστέθηκε με επιτυχία!");
                         }
                     }
                 }
                 catch (Exception ex)
                 {
-                    Console.WriteLine("❌ Σφάλμα σύνδεσης: " + ex.Message);
+                    Console.WriteLine("❌ Σφάλμα: " + ex.Message);
                 }
             }
         }
